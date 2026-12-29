@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TREMOR — The Richter scale for Solana memes</title>
+<meta name="description" content="A live seismograph for the pump.fun trenches. Every launch, trade on a fresh coin and graduation moves the needle. Get a magnitude when the market wakes up, and an alarm.">
+<meta name="theme-color" content="#F3ECDA">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TREMOR — The Richter scale for Solana memes">
+<meta property="og:description" content="A live seismograph for the pump.fun trenches. Magnitude, quake log and an alarm for when the market wakes up.">
+<meta property="og:image" content="/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="/assets/og.png">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div id="mode-banner" class="mode-banner" hidden></div>
+<div id="alarm-banner" class="alarm-banner" hidden role="alert">
+  <span class="alarm-banner__m" id="alarm-banner-m">M4.2</span>
+  <span class="alarm-banner__t">The trenches just crossed your line.</span>
+  <button class="btn btn--ink btn--sm" id="alarm-dismiss" type="button">Dismiss</button>
+</div>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="TREMOR">
+    <svg class="brand__mark" viewBox="0 0 100 100" aria-hidden="true">
+      <polyline points="50,16 50,25 26,38 70,50 36,61 62,71 43,80 57,88 49,95 49,103" fill="none" stroke="#E5391A" stroke-width="7" stroke-linejoin="miter" stroke-miterlimit="6"/>
+      <rect x="12" y="10" width="76" height="13" fill="currentColor"/>
+    </svg>
+    <span class="brand__word">TREMOR</span>
+  </a>
+  <nav class="nav__links" aria-label="Sections">
+    <a href="#alarm">Alarm</a>
+    <a href="#log">Quake log</a>
+    <a href="#scale">Scale</a>
+    <a href="#method">Method</a>
+  </nav>
+  <div class="nav__right">
+    <button class="chip chip--ca" id="ca-chip" type="button" title="Copy contract address"><span class="chip__k">CA</span><span id="ca-text">posted at launch</span></button>
+    <a class="btn btn--ink btn--sm" id="buy-btn" href="#coin" hidden>Buy $TREMOR</a>
+    <a class="btn btn--ghost btn--sm" id="x-btn" href="#" target="_blank" rel="noopener" hidden>X</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="hero__copy">
+      <p class="eyebrow"><span class="dot" id="hero-dot"></span><span id="eyebrow-text">Solana trenches · seismograph</span></p>
+      <h1 class="h1">The <em>Richter scale</em><br>for Solana memes.</h1>
+    </div>
+    <div class="hero__side">
+      <p class="lede">A live seismograph for the pump.fun trenches. Every launch, every trade on a fresh coin and every graduation moves the needle. When the market wakes up you get a magnitude, and an alarm.</p>
+      <div class="hero__cta">
+        <a class="btn btn--hot" href="#alarm" id="cta-arm">Arm the alarm</a>
+        <button class="btn btn--ghost" id="demo" type="button">Run a demo quake</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="recorder" aria-label="Live seismograph">
+    <div class="plate" id="plate">
+      <div class="plate__top">
+        <span class="plate__label">Magnitude</span>
+        <span class="status" id="status"><i class="status__dot"></i><b id="status-text">Connecting</b></span>
+      </div>
+      <div class="plate__value" aria-live="off">
+        <span class="plate__m">M</span><span class="plate__num" id="plate-m">2.0</span>
+      </div>
+      <div class="plate__level" id="plate-level">Background</div>
+      <div class="plate__line" id="plate-line">Normal trench noise.</div>
+      <div class="meter" aria-hidden="true">
+        <div class="meter__fill" id="meter-fill"></div>
+        <div class="meter__thr" id="meter-thr"></div>
+        <div class="meter__ticks"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span></div>
+      </div>
+      <div class="plate__calib" id="plate-calib" hidden>
+        <div class="plate__calib-row"><span>Calibrating baseline</span><span id="calib-time">5:00</span></div>
+        <div class="plate__calib-bar"><i id="calib-fill"></i></div>
+      </div>
+    </div>
+    <div class="scope" id="scope-wrap">
+      <canvas id="scope" aria-label="Live seismogram of Solana memecoin activity" role="img"></canvas>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Readouts">
+    <div class="stat">
+      <div class="stat__k">Launches / min</div>
+      <div class="stat__v" id="s-launch">—</div>
+      <svg class="spark" id="sp-launch" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline points="" /></svg>
+      <div class="stat__d">New coins on pump.fun, trailing 60 seconds</div>
+    </div>
+    <div class="stat">
+      <div class="stat__k">Fresh-coin flow</div>
+      <div class="stat__v"><span id="s-flow">—</span><small> SOL/min</small></div>
+      <svg class="spark" id="sp-flow" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline points="" /></svg>
+      <div class="stat__d">SOL traded in coins under 8 minutes old</div>
+    </div>
+    <div class="stat">
+      <div class="stat__k">Graduations / hr</div>
+      <div class="stat__v" id="s-grad">—</div>
+      <div class="stat__d">Coins that completed the curve in the last hour</div>
+    </div>
+    <div class="stat">
+      <div class="stat__k">Activity vs baseline</div>
+      <div class="stat__v" id="s-heat">—</div>
+      <div class="stat__d">Against the median of the last 30 minutes</div>
+    </div>
+  </section>
+
+  <section class="block" id="alarm">
+    <div class="block__head">
+      <p class="tag">01 — Alarm</p>
+      <h2 class="h2">Sleep. It rings when the <em>trenches wake.</em></h2>
+      <p class="block__sub">Pick a magnitude and arm it. Leave the tab open and TREMOR sounds off, flashes the tab title and, if you allow it, sends a notification the moment the live reading crosses your line. Every alarm is a real reading; the demo never triggers it.</p>
+    </div>
+    <div class="alarm">
+      <div class="alarm__dial">
+        <label class="alarm__lab" for="thr">Ring me at</label>
+        <div class="alarm__big"><span>M</span><b id="thr-out">3.5</b></div>
+        <input id="thr" type="range" min="2.5" max="7" step="0.1" value="3.5" aria-describedby="thr-ratio">
+        <div class="alarm__ticks"><span>2.5</span><span>3.5</span><span>4.5</span><span>5.5</span><span>7</span></div>
+        <p class="alarm__ratio" id="thr-ratio">≈ ×4.8 the usual activity</p>
+      </div>
+      <div class="alarm__ctl">
+        <label class="switch"><input type="checkbox" id="sound" checked><span class="switch__box"></span><span>Sound</span></label>
+        <label class="switch"><input type="checkbox" id="notify"><span class="switch__box"></span><span>Browser notification</span></label>
+        <div class="alarm__btns">
+          <button class="btn btn--hot" id="arm" type="button">Arm alarm</button>
+          <button class="btn btn--ghost" id="test" type="button">Test the siren</button>
+        </div>
+        <p class="alarm__status" id="alarm-status"><i></i><span>Disarmed</span></p>
+        <p class="fine">Browsers throttle background tabs and block audio until you click. Arm it with a click, keep the tab open (it can sit in the background) and allow sound for this site.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="log">
+    <div class="block__head">
+      <p class="tag">02 — Quake log</p>
+      <h2 class="h2">Every tremor, <em>on the record.</em></h2>
+      <p class="block__sub">Any stretch at M3.0 or higher is logged on this device while the page is open. Hit share on a row for a quake report you can post.</p>
+    </div>
+    <div class="log">
+      <div class="log__bar">
+        <div class="log__title"><b id="log-count">0</b> recorded on this device</div>
+        <div class="log__btns">
+          <button class="btn btn--ghost btn--sm" id="demo2" type="button">Run a demo quake</button>
+          <button class="btn btn--ghost btn--sm" id="clear-log" type="button">Clear</button>
+        </div>
+      </div>
+      <div class="log__scroll">
+        <table class="table" aria-label="Quake log">
+          <thead><tr><th>Time (UTC)</th><th>Magnitude</th><th>Peak launches/min</th><th>Peak SOL/min</th><th>Duration</th><th></th></tr></thead>
+          <tbody id="log-body"></tbody>
+        </table>
+      </div>
+      <p class="log__empty" id="log-empty">Nothing recorded yet. Quiet is also a reading. Run a demo quake to see how a report looks.</p>
+    </div>
+  </section>
+
+  <section class="block" id="scale">
+    <div class="block__head">
+      <p class="tag">03 — The scale</p>
+      <h2 class="h2">What a number <em>means</em> in the trenches.</h2>
+    </div>
+    <ol class="scale" id="scale-list"></ol>
+    <p class="fine scale__note">Every +2.2 is ten times the usual activity. The scale is relative: M2 is a normal minute for the last half hour, whatever that minute looks like in absolute terms.</p>
+  </section>
+
+  <section class="block" id="method">
+    <div class="block__head">
+      <p class="tag">04 — How it measures</p>
+      <h2 class="h2">One socket. <em>Three counts.</em> One number.</h2>
+    </div>
+    <div class="method">
+      <article class="step">
+        <span class="step__n">1</span>
+        <h3>Listen</h3>
+        <p>The page opens a single connection to PumpPortal's public stream: every new pump.fun launch, every graduation, and every trade on a coin during its first eight minutes. Nothing leaves your browser.</p>
+      </article>
+      <article class="step">
+        <span class="step__n">2</span>
+        <h3>Count</h3>
+        <p>It keeps a trailing 60 seconds of launches and of SOL traded on fresh coins. The baseline is the median of the last 30 minutes of those readings. Returning visitors skip calibration; first visits calibrate for five minutes.</p>
+      </article>
+      <article class="step">
+        <span class="step__n">3</span>
+        <h3>Scale</h3>
+        <p><code>M = 2 + 2.2 × log10( √( launch ratio × flow ratio ) )</code> A tenfold jump in both is about M4.2. A normal minute is M2. A record is logged above M3.0.</p>
+      </article>
+    </div>
+    <div class="cols">
+      <div class="col">
+        <h4>What the trace is</h4>
+        <p>The needle is a damped pen. Every real event kicks it, bigger trades kick harder, a graduation thumps it. When the line turns red, you are above your alarm.</p>
+      </div>
+      <div class="col">
+        <h4>What it isn't</h4>
+        <p>It is not a price signal and not financial advice. A magnitude says the trenches are moving, not which way. TREMOR is independent and not affiliated with pump.fun or PumpPortal.</p>
+      </div>
+      <div class="col">
+        <h4>Replay and simulation</h4>
+        <p>If the live stream can't be reached the page shows a replay, and the demo quake is a simulation. Both are labelled in red at the top of the page and never write to your quake log.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block block--coin" id="coin">
+    <div class="coin">
+      <div>
+        <p class="tag">05 — The coin</p>
+        <h2 class="h2">$TREMOR is the memecoin behind the instrument.</h2>
+        <p class="block__sub">The seismograph, the alarm and the quake log are free to use and always will be. The coin is how the project gets built.</p>
+        <p class="next"><b>Next on the bench</b> A tremor reading for any coin you paste, push alerts, and a quake history that follows you across devices.</p>
+      </div>
+      <div class="coin__card">
+        <div class="coin__k">Contract address</div>
+        <button class="coin__ca" id="ca-big" type="button"><span id="ca-big-text">Posted on X at launch.</span></button>
+        <div class="coin__links">
+          <a class="btn btn--hot" id="buy-btn2" href="#" target="_blank" rel="noopener" hidden>Buy $TREMOR</a>
+          <a class="btn btn--ghost" id="x-btn2" href="#" target="_blank" rel="noopener" hidden>Follow on X</a>
+        </div>
+        <p class="fine">Always check the CA against the pinned post on the official X account before you buy.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__l">
+    <span class="brand__word">TREMOR</span>
+    <span>The Richter scale for Solana memes.</span>
+  </div>
+  <p class="foot__r">An independent experiment. Not financial advice. Not affiliated with pump.fun, PumpPortal or Solana Foundation. Memecoins are volatile and you can lose everything you put in.</p>
+</footer>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Quake report">
+  <div class="modal__box">
+    <button class="modal__x" id="modal-close" type="button" aria-label="Close">×</button>
+    <div class="modal__canvas" id="modal-canvas"></div>
+    <div class="modal__btns">
+      <button class="btn btn--hot" id="dl" type="button">Download PNG</button>
+      <a class="btn btn--ink" id="post-x" href="#" target="_blank" rel="noopener">Post on X</a>
+    </div>
+    <p class="fine">Attach the downloaded image to your post.</p>
+  </div>
+</div>
+
+<noscript><p style="padding:24px;font-family:monospace">TREMOR needs JavaScript to run the seismograph.</p></noscript>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>
